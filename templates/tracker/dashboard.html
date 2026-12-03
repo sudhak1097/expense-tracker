@@ -11,6 +11,9 @@
 <body>
 
     <div class="container">
+        <div id="dashboardLoading" class="loading-message">
+            Loading dashboard...
+        </div>
 
         {% if messages %}
             {% for message in messages %}
@@ -172,6 +175,24 @@
         }, 3000);
     </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    if (typeof Chart === 'undefined') {
+        document.querySelectorAll('.chart-section').forEach(function(section) {
+            const canvas = section.querySelector('canvas');
+
+            if (canvas) {
+                canvas.style.display = 'none';
+
+                const errorMessage = document.createElement('p');
+                errorMessage.className = 'chart-error-message';
+                errorMessage.textContent =
+                    'Unable to load the chart. Please refresh the page and try again.';
+
+                section.appendChild(errorMessage);
+            }
+        });
+    }
+</script>
 {{ category_labels|json_script:"category-labels" }}
 {{ category_totals|json_script:"category-totals" }}
 <script>
@@ -301,6 +322,15 @@
         exportCsvLink.href =
             "{% url 'export_expenses_csv' %}?" + params.toString();
 
+    });
+</script>
+<script>
+    window.addEventListener('load', function () {
+        const loading = document.getElementById('dashboardLoading');
+
+        if (loading) {
+            loading.style.display = 'none';
+        }
     });
 </script>
 </body>

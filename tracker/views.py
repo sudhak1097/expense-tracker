@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.db.models import Sum
 import csv
 from django.http import HttpResponse
-
+from django.shortcuts import render, redirect, get_object_or_404
 
 
 def dashboard(request):
@@ -78,6 +78,9 @@ def add_expense(request):
         if not title or not amount_value or not category or not date_value:
             messages.error(request, 'Please fill in all required fields.')
             return render(request, 'tracker/expense_form.html')
+        if category not in ['Food', 'Travel', 'Shopping', 'Bills', 'Healthcare', 'Other']:
+            messages.error(request, 'Please select a valid category.')
+            return render(request, 'tracker/expense_form.html')
 
         try:
             amount = Decimal(amount_value)
@@ -87,6 +90,8 @@ def add_expense(request):
                 raise ValueError
 
             if not expense_date:
+                raise ValueError
+            if category not in dict(Expense.CATEGORY_CHOICES):
                 raise ValueError
 
         except (InvalidOperation, ValueError):
@@ -107,7 +112,7 @@ def add_expense(request):
     return render(request, 'tracker/expense_form.html')
 
 def edit_expense(request, expense_id):
-    expense = Expense.objects.get(id=expense_id)
+    expense = get_object_or_404(Expense, id=expense_id)
 
     if request.method == 'POST':
         title = request.POST.get('title', '').strip()
@@ -156,10 +161,26 @@ def export_expenses_csv(request):
     end_date = request.GET.get('end_date')
 
     if start_date:
+        start_date = parse_date(start_date)
+
+        if not start_date:
+            messages.error(request, 'Please enter a valid start date.')
+            return redirect('dashboard')
+
         expenses = expenses.filter(date__gte=start_date)
 
     if end_date:
+        end_date = parse_date(end_date)
+
+        if not end_date:
+            messages.error(request, 'Please enter a valid end date.')
+            return redirect('dashboard')
+
         expenses = expenses.filter(date__lte=end_date)
+
+    if start_date and end_date and start_date > end_date:
+        messages.error(request, 'Start date cannot be after end date.')
+        return redirect('dashboard')
 
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = 'attachment; filename="expenses.csv"'

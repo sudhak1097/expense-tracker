@@ -286,6 +286,29 @@ tr:hover {
 .export-csv-btn:hover {
     background: #c6dfcf;
 }
+
+/* Dashboard Loading and Error States */
+
+.loading-message,
+.chart-error-message {
+    padding: 14px;
+    margin: 15px 0;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.loading-message {
+    background: #eee8f6;
+    color: #625477;
+}
+
+.chart-error-message {
+    background: #FCEEF1;
+    color: #A65368;
+    border: 1px solid #F2D2DA;
+}
+
 /* Tablet Responsive */
 
 @media (max-width: 768px) {
