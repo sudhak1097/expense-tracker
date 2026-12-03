@@ -110,7 +110,22 @@ python manage.py test tracker
 
 ## Screenshots
 
-Screenshots of the application dashboard and its features will be added here.
+## Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Add Expense
+![Add Expense](screenshots/add-expense.png)
+
+### Date Filter
+![Date Filter](screenshots/date-filter.png)
+
+### CSV Export
+![CSV Export](screenshots/csv-export.png)
+
+### Mobile Responsive Dashboard
+![Mobile Dashboard](screenshots/mobile-dashboard.png)
 
 ## Author
 
