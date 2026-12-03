@@ -1,0 +1,307 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="{% static 'CSS/style.css' %}">
+</head>
+<body>
+
+    <div class="container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h1>Expense Tracker</h1>
+
+        
+<div class="dashboard-actions">
+
+    <a href="{% url 'add_expense' %}" class="add-expense-btn">
+        + Add Expense
+    </a>
+
+    <button type="button" id="toggleFilter" class="toggle-filter-btn">
+        <span>☷</span> Filter
+    </button>
+    <a href="{% url 'export_expenses_csv' %}"
+        class="export-csv-btn"
+        id="exportCsvLink">
+        ↓ Export CSV
+    </a>
+
+    <div class="filter-section" id="filterPanel" style="display: none;">
+
+        <h2>Filter Expenses by Date</h2>
+
+        <form method="GET" action="{% url 'dashboard' %}">
+
+            <div class="filter-fields">
+                <div>
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" name="start_date"
+                           value="{{ request.GET.start_date }}">
+                </div>
+
+                <div>
+                    <label for="end_date">End Date</label>
+                    <input type="date" id="end_date" name="end_date"
+                           value="{{ request.GET.end_date }}">
+                </div>
+            </div>
+
+            <button type="submit" class="filter-btn">
+                Apply Filter
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="clear-filter-btn">
+                Clear Filter
+            </a>
+
+        </form>
+    </div>
+
+</div>
+
+        
+
+
+        <div class="summary-container">
+
+            <div class="summary-card">
+                <h2>Total Expenses</h2>
+                <p>₹{{ total_expenses }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h2>This Month's Expenses</h2>
+                <p>₹{{ monthly_expenses }}</p>
+            </div>
+
+        </div>
+        
+<div class="chart-section">
+    <h2>Category-wise Expenses</h2>
+
+    {% if category_labels %}
+        <div class="chart-container">
+            <canvas id="categoryPieChart"></canvas>
+        </div>
+    {% else %}
+        <p class="no-data-message">
+            No data available for the selected date range.
+        </p>
+    {% endif %}
+</div>
+
+<div class="chart-section">
+    <h2>Category-wise Expense Comparison</h2>
+
+    {% if category_labels %}
+        <div class="chart-container">
+            <canvas id="categoryBarChart"></canvas>
+        </div>
+    {% else %}
+        <p class="no-data-message">
+            No data available for the selected date range.
+        </p>
+    {% endif %}
+</div>
+
+        
+        <div class="expense-section">
+            <h2>Recent Expenses</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.title }}</td>
+                        <td class="amount-cell">₹{{ expense.amount }}</td>
+                        <td>
+                            <span class="category-badge">
+                                {{ expense.category }}
+                            </span>
+                        </td>
+                        <td>{{ expense.date }}</td>
+                        <td>
+                            <a href="{% url 'edit_expense' expense.id %}">Edit</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No expenses available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        setTimeout(function() {
+            const messages = document.querySelectorAll('.alert-message');
+
+            messages.forEach(function(message) {
+                message.style.transition = 'opacity 0.5s ease';
+                message.style.opacity = '0';
+
+                setTimeout(function() {
+                    message.remove();
+                }, 500);
+            });
+        }, 3000);
+    </script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{ category_labels|json_script:"category-labels" }}
+{{ category_totals|json_script:"category-totals" }}
+<script>
+    const labels = JSON.parse(
+        document.getElementById('category-labels').textContent
+    );
+
+    const totals = JSON.parse(
+        document.getElementById('category-totals').textContent
+    );
+
+    const chartCanvas = document.getElementById('categoryPieChart');
+
+    if (labels.length > 0) {
+        new Chart(chartCanvas, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: totals,
+                    backgroundColor: [
+                        '#B8A1D9',
+                        '#F2B8A0',
+                        '#A8D5BA',
+                        '#F6D58A',
+                        '#A9C7E8',
+                        '#D9B3C7'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+</script>
+<script>
+    const barCanvas = document.getElementById('categoryBarChart');
+
+    if (labels.length > 0) {
+        new Chart(barCanvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Expenses (₹)',
+                    data: totals,
+                    backgroundColor: [
+                        '#B8A1D9',
+                        '#F2B8A0',
+                        '#A8D5BA',
+                        '#F6D58A',
+                        '#A9C7E8',
+                        '#D9B3C7'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Amount (₹)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Categories'
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+<script>
+    const toggleFilter = document.getElementById('toggleFilter');
+    const filterPanel = document.getElementById('filterPanel');
+
+    toggleFilter.addEventListener('click', function() {
+
+        if (filterPanel.style.display === 'none') {
+            filterPanel.style.display = 'block';
+        } else {
+            filterPanel.style.display = 'none';
+        }
+
+    });
+
+</script>
+<script>
+    const exportCsvLink = document.getElementById('exportCsvLink');
+
+    exportCsvLink.addEventListener('click', function() {
+
+        const startDate = document.getElementById('start_date').value;
+        const endDate = document.getElementById('end_date').value;
+
+        const params = new URLSearchParams();
+
+        if (startDate) {
+            params.append('start_date', startDate);
+        }
+
+        if (endDate) {
+            params.append('end_date', endDate);
+        }
+
+        exportCsvLink.href =
+            "{% url 'export_expenses_csv' %}?" + params.toString();
+
+    });
+</script>
+</body>
+</html>
