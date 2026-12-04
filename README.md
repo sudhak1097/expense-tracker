@@ -132,3 +132,8 @@ python manage.py test tracker
 **Sudha K**
 
 GitHub: https://github.com/sudhak1097
+## Live Demo
+
+The Expense Tracker application is deployed on Render.
+
+Live Application: https://expense-tracker-w6on.onrender.com
